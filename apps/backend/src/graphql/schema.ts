@@ -67,3 +67,4 @@ export const typeDefs = `#graphql
     deleteIndirectCost(id: Int!): IndirectCost!
   }
 `;
+
