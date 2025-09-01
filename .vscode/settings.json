@@ -1,6 +1,7 @@
 {
   "conventionalCommits.scopes": [
-    "root",
-    "frontend"
+    "backend",
+    "frontend",
+    "root"
   ]
 }

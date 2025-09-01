@@ -1,6 +1,7 @@
 import express from "express";
 import { ApolloServer } from "@apollo/server";
 import { expressMiddleware } from "@as-integrations/express5";
+import path from "path";
 
 import { typeDefs } from "./graphql/schema";
 import { resolvers } from "./graphql/resolvers";
@@ -53,6 +54,15 @@ const initializeApollo = async () => {
 initializeApollo().catch((error) => {
   logger.error(error, "Failed to initialize Apollo Server:");
   process.exit(1);
+});
+
+// Serve static files from the React build directory
+const frontendBuildPath = path.join(__dirname, "../../frontend/dist");
+app.use(express.static(frontendBuildPath));
+
+// Handle SPA routing - serve index.html for any non-API routes
+app.get(/^(?!\/graphql|\/health).*$/, (req, res) => {
+  res.sendFile(path.join(frontendBuildPath, "index.html"));
 });
 
 // Error handling middleware
