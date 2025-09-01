@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useLazyQuery } from "@apollo/client/react";
+import { useQuery, useMutation } from "@apollo/client/react";
 import { Box, Button, TextField, Typography } from "@mui/material";
 import type { Plant, VolumeRange } from "../../types";
 import {
@@ -11,6 +11,21 @@ import {
 } from "../../services/mutations";
 import { useEffect, useState } from "react";
 import { useStore } from "../../store/store";
+
+// GraphQL Response Types
+interface CreateOperationResponse {
+  createOperation: {
+    id: number;
+    name: string;
+  };
+}
+
+interface CreateIndirectCostResponse {
+  createIndirectCost: {
+    id: number;
+    cost: number;
+  };
+}
 
 export const CreateOperationForm = () => {
   const [name, setName] = useState("");
@@ -33,8 +48,8 @@ export const CreateOperationForm = () => {
   }, [data]);
 
   // Mutations
-  const [createOperation] = useMutation(CREATE_OPERATION);
-  const [createIndirectCost] = useMutation(CREATE_INDIRECT_COST);
+  const [createOperation] = useMutation<CreateOperationResponse>(CREATE_OPERATION);
+  const [createIndirectCost] = useMutation<CreateIndirectCostResponse>(CREATE_INDIRECT_COST);
 
   const handleCostChange = (volumeRangeId: number, value: string) => {
     setCosts((prev) => ({
@@ -57,11 +72,11 @@ export const CreateOperationForm = () => {
         variables: { name, plantId: plant?.id },
       });
 
-      const operationId = operationResult.data.createOperation.id;
+      const operationId = operationResult.data?.createOperation?.id;
 
       // Create costs (only if > 0)
       const costsToCreate = Object.entries(costs).filter(
-        ([_, cost]) => cost > 0
+        ([, cost]) => cost > 0
       );
 
       await Promise.all(

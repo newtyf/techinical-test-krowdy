@@ -3,9 +3,11 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "build": "tsc",
+    "build": "tsc && npm run build:frontend",
+    "build:frontend": "cd ../frontend && npm run build",
     "start": "node dist/server.js",
     "dev": "tsx watch src/server.ts",
+    "dev:full": "npm run build:frontend && npm run dev",
     "seed": "tsx prisma/seed.ts"
   },
   "keywords": [],
