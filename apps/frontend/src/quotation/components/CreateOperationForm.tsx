@@ -1,5 +1,5 @@
 import { useQuery, useMutation } from "@apollo/client/react";
-import { Box, Button, TextField, Typography } from "@mui/material";
+import { Box, Button, TextField, Typography, CircularProgress } from "@mui/material";
 import type { VolumeRange } from "../../types";
 import {
   GET_PLANT_WITH_OPERATIONS,
@@ -155,11 +155,22 @@ export const CreateOperationForm = () => {
           borderRadius: "10px",
           border: 1,
           borderColor: "secondary.light",
+          position: "relative",
         }}
         onClick={handleSubmit}
         fullWidth
         disabled={loading}
       >
+        {loading && (
+          <CircularProgress
+            size={20}
+            sx={{
+              color: "secondary.contrastText",
+              position: "absolute",
+              left: "12px",
+            }}
+          />
+        )}
         {loading ? "Creando..." : "Crear"}
       </Button>
     </Box>

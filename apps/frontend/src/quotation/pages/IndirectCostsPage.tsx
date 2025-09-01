@@ -8,6 +8,7 @@ import {
   TableContainer,
   TableHead,
   TableRow,
+  Alert,
 } from "@mui/material";
 import { Header } from "../components/Header";
 import { useStore } from "../../store/store";
@@ -15,6 +16,7 @@ import { useQuery } from "@apollo/client/react";
 import { GET_PLANT_WITH_OPERATIONS, GET_VOLUME_RANGES } from "../../services/queries";
 import type { Plant, VolumeRange } from "../../types";
 import { Cyclone } from "@mui/icons-material";
+import { TableSkeleton } from "../../components/LoadingSpinner";
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
@@ -36,18 +38,99 @@ const StyledTableRow = styled(TableRow)(({ theme }) => ({
 
 export const IndirectCostsPage = () => {
   const plant = useStore((state) => state.plant);
-  const { data: volumeRangesData } = useQuery<{ volumeRanges: VolumeRange[] }>(
-    GET_VOLUME_RANGES
-  );
+  
+  const { 
+    data: volumeRangesData, 
+    loading: volumeRangesLoading, 
+    error: volumeRangesError 
+  } = useQuery<{ volumeRanges: VolumeRange[] }>(GET_VOLUME_RANGES);
 
-  const {data: plantWithOperationsData} = useQuery<{ plant: Plant }>(
-    GET_PLANT_WITH_OPERATIONS, {
-      variables: { id: plant?.id },
-    }
-  );
+  const {
+    data: plantWithOperationsData,
+    loading: plantOperationsLoading,
+    error: plantOperationsError
+  } = useQuery<{ plant: Plant }>(GET_PLANT_WITH_OPERATIONS, {
+    variables: { id: plant?.id },
+    skip: !plant?.id, // Skip query if no plant is selected
+  });
 
+  // Show error states
+  if (volumeRangesError || plantOperationsError) {
+    return (
+      <Box
+        sx={{
+          bgcolor: "background.paper",
+          width: "100%",
+          height: "100%",
+        }}
+      >
+        <Header />
+        <Box padding={"10px"}>
+          <Alert severity="error" sx={{ borderRadius: "10px" }}>
+            Error al cargar los datos: {volumeRangesError?.message || plantOperationsError?.message}
+          </Alert>
+        </Box>
+      </Box>
+    );
+  }
+
+  // Show loading state with skeleton
+  if (volumeRangesLoading || plantOperationsLoading) {
+    return (
+      <Box
+        sx={{
+          bgcolor: "background.paper",
+          width: "100%",
+          height: "100%",
+        }}
+      >
+        <Header />
+        <TableSkeleton 
+          rows={plantWithOperationsData?.plant?.operations?.length || 5} 
+          columns={(volumeRangesData?.volumeRanges?.length || 3) + 1} 
+        />
+      </Box>
+    );
+  }
+
+  // Show message if no plant is selected
+  if (!plant) {
+    return (
+      <Box
+        sx={{
+          bgcolor: "background.paper",
+          width: "100%",
+          height: "100%",
+        }}
+      >
+        <Header />
+        <Box padding={"10px"}>
+          <Alert severity="info" sx={{ borderRadius: "10px" }}>
+            Por favor seleccione una planta para ver los costos indirectos.
+          </Alert>
+        </Box>
+      </Box>
+    );
+  }
+
+  // Show message if no data is available
   if (!plantWithOperationsData || !volumeRangesData) {
-    return <p>loading...</p>;
+    return (
+      <Box
+        sx={{
+          bgcolor: "background.paper",
+          width: "100%",
+          height: "100%",
+        }}
+      >
+        <Header />
+        <Box padding={"10px"}>
+          <Alert severity="warning" sx={{ borderRadius: "10px" }}>
+            No se encontraron datos disponibles.
+          </Alert>
+        </Box>
+      </Box>
+    );
   }
 
   return (
@@ -76,7 +159,7 @@ export const IndirectCostsPage = () => {
                   Operación
                 </StyledTableCell>
                 {volumeRangesData.volumeRanges.map((cell) => (
-                  <StyledTableCell align='right'>{cell.name}</StyledTableCell>
+                  <StyledTableCell key={cell.id} align='right'>{cell.name}</StyledTableCell>
                 ))}
               </StyledTableRow>
             </TableHead>
@@ -98,8 +181,9 @@ export const IndirectCostsPage = () => {
                     <Cyclone sx={{ mr: "5px" }} color='error' />
                     {row.name}
                   </StyledTableCell>
-                  {row.costs.map((item) => (
+                  {row.costs.map((item, index) => (
                     <StyledTableCell
+                      key={index}
                       align='right'
                       sx={{
                         bgcolor: "background.default",
