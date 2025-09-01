@@ -1,5 +1,7 @@
 import {
   Box,
+  FormControl,
+  InputLabel,
   List,
   ListItem,
   ListItemButton,
@@ -84,20 +86,26 @@ export const SideBar = () => {
       </List>
       <List component='nav' aria-label='secondary mailbox folder'>
         <ListItem>
-          <Select
-            value={selectedPlant}
-            onChange={handleChangePlant}
-            displayEmpty
-            fullWidth
-            size='small'
-          >
-            {data?.plants &&
-              data.plants.map((plant) => (
-                <MenuItem key={plant.id} value={plant.id}>
-                  {plant.name}
-                </MenuItem>
-              ))}
-          </Select>
+          <FormControl fullWidth>
+            <InputLabel id='plant-select-label'>
+              Seleccione una Planta
+            </InputLabel>
+            <Select
+              value={selectedPlant}
+              onChange={handleChangePlant}
+              labelId='plant-select-label'
+              id='plant-select'
+              label='Seleccione una Planta'
+              fullWidth
+            >
+              {data?.plants &&
+                data.plants.map((plant) => (
+                  <MenuItem key={plant.id} value={plant.id}>
+                    {plant.name}
+                  </MenuItem>
+                ))}
+            </Select>
+          </FormControl>
         </ListItem>
         {menu.map((item) => (
           <ListItemButton

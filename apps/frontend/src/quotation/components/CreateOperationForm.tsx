@@ -1,6 +1,6 @@
 import { useQuery, useMutation } from "@apollo/client/react";
 import { Box, Button, TextField, Typography } from "@mui/material";
-import type { Plant, VolumeRange } from "../../types";
+import type { VolumeRange } from "../../types";
 import {
   GET_PLANT_WITH_OPERATIONS,
   GET_VOLUME_RANGES,
@@ -9,8 +9,8 @@ import {
   CREATE_OPERATION,
   CREATE_INDIRECT_COST,
 } from "../../services/mutations";
-import { useEffect, useState } from "react";
 import { useStore } from "../../store/store";
+import { useState } from "react";
 
 // GraphQL Response Types
 interface CreateOperationResponse {
@@ -31,25 +31,26 @@ export const CreateOperationForm = () => {
   const [name, setName] = useState("");
   const [costs, setCosts] = useState<{ [key: number]: number }>({});
   const [loading, setLoading] = useState(false);
-  const { plant, setPlant } = useStore((state) => state);
+  const { plant } = useStore((state) => state);
 
   // Query
   const { data: volumeRangesData } = useQuery<{ volumeRanges: VolumeRange[] }>(
     GET_VOLUME_RANGES
   );
-  const { refetch, data } = useQuery<{ plant: Plant }>(
-    GET_PLANT_WITH_OPERATIONS,
-    {
-      variables: { id: plant?.id },
-    }
-  );
-  useEffect(() => {
-    setPlant(data?.plant);
-  }, [data]);
 
   // Mutations
-  const [createOperation] = useMutation<CreateOperationResponse>(CREATE_OPERATION);
-  const [createIndirectCost] = useMutation<CreateIndirectCostResponse>(CREATE_INDIRECT_COST);
+  const [createOperation] = useMutation<CreateOperationResponse>(
+    CREATE_OPERATION,
+    {
+      refetchQueries: [GET_PLANT_WITH_OPERATIONS],
+    }
+  );
+  const [createIndirectCost] = useMutation<CreateIndirectCostResponse>(
+    CREATE_INDIRECT_COST,
+    {
+      refetchQueries: [GET_PLANT_WITH_OPERATIONS],
+    }
+  );
 
   const handleCostChange = (volumeRangeId: number, value: string) => {
     setCosts((prev) => ({
@@ -90,8 +91,6 @@ export const CreateOperationForm = () => {
           })
         )
       );
-
-      refetch();
 
       // Reset form
       setName("");

@@ -12,8 +12,8 @@ import {
 import { Header } from "../components/Header";
 import { useStore } from "../../store/store";
 import { useQuery } from "@apollo/client/react";
-import { GET_VOLUME_RANGES } from "../../services/queries";
-import type { VolumeRange } from "../../types";
+import { GET_PLANT_WITH_OPERATIONS, GET_VOLUME_RANGES } from "../../services/queries";
+import type { Plant, VolumeRange } from "../../types";
 import { Cyclone } from "@mui/icons-material";
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
@@ -40,7 +40,13 @@ export const IndirectCostsPage = () => {
     GET_VOLUME_RANGES
   );
 
-  if (!plant || !volumeRangesData) {
+  const {data: plantWithOperationsData} = useQuery<{ plant: Plant }>(
+    GET_PLANT_WITH_OPERATIONS, {
+      variables: { id: plant?.id },
+    }
+  );
+
+  if (!plantWithOperationsData || !volumeRangesData) {
     return <p>loading...</p>;
   }
 
@@ -75,7 +81,7 @@ export const IndirectCostsPage = () => {
               </StyledTableRow>
             </TableHead>
             <TableBody>
-              {plant.operations.map((row) => (
+              {plantWithOperationsData?.plant.operations.map((row) => (
                 <StyledTableRow key={row.id}>
                   <StyledTableCell
                     component='th'
