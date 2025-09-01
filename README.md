@@ -45,7 +45,7 @@ Crea un archivo `.env` en el directorio `apps/backend/`:
 
 ```bash
 cd apps/backend
-cp .env.example .env  # Si existe un archivo de ejemplo
+cp .env.example .env
 ```
 
 Configura las siguientes variables en el archivo `.env`:
@@ -55,7 +55,7 @@ Configura las siguientes variables en el archivo `.env`:
 DATABASE_URL="postgresql://usuario:contraseña@localhost:5432/nombre_base_datos"
 
 # Configuración del servidor
-PORT=4000
+PORT=3000
 NODE_ENV=development
 
 # Logging
@@ -97,13 +97,6 @@ pnpm prisma migrate dev
 pnpm run seed
 ```
 
-### 6. Verificar la Base de Datos
-
-```bash
-# Abrir Prisma Studio para visualizar los datos
-pnpm prisma studio
-```
-
 ## 🏃‍♂️ Ejecutar el Proyecto
 
 ### Desarrollo
@@ -143,8 +136,7 @@ pnpm start
 ## 📱 Acceso a la Aplicación
 
 - **Frontend**: http://localhost:5173
-- **Backend GraphQL**: http://localhost:4000/graphql
-- **Prisma Studio**: http://localhost:5555
+- **Backend GraphQL**: http://localhost:3000/graphql
 
 ## 🛠️ Scripts Disponibles
 
